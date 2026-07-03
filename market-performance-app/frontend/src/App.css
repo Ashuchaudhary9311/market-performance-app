@@ -1,0 +1,249 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background-color: #f4f6fa;
+  color: #1f2430;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 32px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e3e6ee;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  font-size: 18px;
+  color: #1f2430;
+  text-decoration: none;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.navbar-right a {
+  color: #3b6fd6;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.badge {
+  background-color: #eaf0fe;
+  color: #3b6fd6;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #d0483f;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Layout ---------- */
+.page-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.dashboard-header h2 {
+  margin: 0;
+}
+
+/* ---------- Cards ---------- */
+.filters-card, .chart-card, .add-rate-form {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(20, 24, 40, 0.06);
+}
+
+.filters-card {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.filter-group label {
+  font-size: 13px;
+  color: #667085;
+  font-weight: 600;
+}
+
+.filter-group select,
+.filter-group input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #d5d9e3;
+  font-size: 14px;
+}
+
+.chart-card h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+
+.chart-tooltip {
+  background: #ffffff;
+  border: 1px solid #e3e6ee;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(20, 24, 40, 0.12);
+}
+
+.chart-tooltip p {
+  margin: 2px 0;
+}
+
+.secondary-button {
+  background-color: #eaf0fe;
+  color: #3b6fd6;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Login ---------- */
+.login-page {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b6fd6, #6a8ee0);
+}
+
+.login-card {
+  background: #ffffff;
+  padding: 36px 40px;
+  border-radius: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.login-card h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.login-card .subtitle {
+  text-align: center;
+  color: #667085;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.login-card label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  margin-top: 12px;
+  color: #344054;
+}
+
+.login-card input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #d5d9e3;
+  font-size: 14px;
+}
+
+.login-card button {
+  margin-top: 22px;
+  background-color: #3b6fd6;
+  color: #ffffff;
+  border: none;
+  padding: 11px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.login-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---------- Add Data Form ---------- */
+.add-rate-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+}
+
+.add-rate-form label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 12px 0 6px;
+  color: #344054;
+}
+
+.add-rate-form input,
+.add-rate-form select {
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #d5d9e3;
+  font-size: 14px;
+}
+
+.add-rate-form button {
+  margin-top: 20px;
+  background-color: #3b6fd6;
+  color: #fff;
+  border: none;
+  padding: 11px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-text {
+  color: #d0483f;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.success-text {
+  color: #1a8a4c;
+  font-size: 13px;
+  margin-top: 10px;
+}
