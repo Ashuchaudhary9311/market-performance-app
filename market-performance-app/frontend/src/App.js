@@ -6,7 +6,6 @@ import Navbar from './components/Navbar';
 import Login from './components/Login';
 import PrivateRoute from './components/PrivateRoute';
 import AggregatedDashboard from './components/AggregatedDashboard';
-import VesselDashboard from './components/VesselDashboard';
 import AddRateForm from './components/AddRateForm';
 
 // Shows the navbar + page content for any logged-in route
@@ -36,15 +35,6 @@ function AppRoutes() {
         element={
           <PrivateRoute>
             <AppLayout><AggregatedDashboard /></AppLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/vessel/:vesselId"
-        element={
-          <PrivateRoute>
-            <AppLayout><VesselDashboard /></AppLayout>
           </PrivateRoute>
         }
       />

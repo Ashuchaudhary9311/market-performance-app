@@ -1,0 +1,247 @@
+﻿================================================================================
+                  VESSEL MARKET PERFORMANCE ANALYSIS APP
+                         PROJECT OVERVIEW — ABOUT
+================================================================================
+
+------------------------------------------------------------------------
+1. WHAT IS THIS PROJECT?
+------------------------------------------------------------------------
+
+A full-stack web application that tracks and visualises vessel (ship)
+market performance data region-wise.
+
+It allows a shipping company's office team to:
+  - Enter daily market rate and hire rate for each vessel
+  - View performance charts for individual vessels
+  - View aggregated (all vessels combined) performance charts
+  - Control who can enter data vs. who can only view it (role-based access)
+
+
+------------------------------------------------------------------------
+2. AIM / PURPOSE
+------------------------------------------------------------------------
+
+- Give shipping companies a simple dashboard to monitor how vessel
+  hire rates compare to market rates over time.
+- Support two types of users: Admins who enter data, and Office Users
+  who only view it.
+- Keep data clean: one rate entry per vessel per day.
+- Show trends using line charts so decisions can be made quickly.
+
+
+------------------------------------------------------------------------
+3. TECH STACK
+------------------------------------------------------------------------
+
+Layer       | Technology
+------------|----------------------------------------------------------
+Database    | PostgreSQL  (relational DB, stores all data)
+Backend     | Django 4.2 + Django REST Framework (DRF)
+Auth        | SimpleJWT   (JSON Web Tokens — stateless login)
+Frontend    | React 18 + React Router + Recharts + Axios
+CORS        | django-cors-headers (allows React to talk to Django API)
+Config      | python-decouple  (reads .env file for secrets)
+
+
+------------------------------------------------------------------------
+4. PROJECT STRUCTURE (SHORT)
+------------------------------------------------------------------------
+
+backend/
+  config/       -> Django settings, URLs
+  accounts/     -> Custom User model (with role field), JWT login API
+  core/         -> Region, Vessel, DailyRate models + all chart APIs
+  requirements.txt
+
+frontend/
+  src/
+    api/        -> Axios instance (auto-attaches JWT to every request)
+    context/    -> AuthContext (stores login state and role globally)
+    components/ -> Login page, Navbar, dashboards, Add Data form
+
+
+------------------------------------------------------------------------
+5. DATABASE MODELS (KEY TABLES)
+------------------------------------------------------------------------
+
+accounts_user
+  - username, password, role (ADMIN or OFFICE_USER)
+  - Extends Django's built-in AbstractUser
+
+core_region
+  - id, name  (e.g., "South East Asia", "Middle East")
+
+core_vessel
+  - id, name, region_id (linked to Region)
+  (e.g., "East Bangkok" in "South East Asia")
+
+core_dailyrate
+  - vessel_id, date, hs_code, market_rate, hire_rate, created_by
+  - UNIQUE constraint on (vessel, date) — one entry per vessel per day
+  - This keeps charts simple and data clean
+
+
+------------------------------------------------------------------------
+6. USER ROLES
+------------------------------------------------------------------------
+
+ADMIN (Office Admin)
+  - Can log in, view all dashboards
+  - Can POST new daily rate entries
+  - Sees HS code on hover in vessel chart
+
+OFFICE_USER (Office User)
+  - Can log in, view all dashboards
+  - Cannot add or edit any data (read-only)
+  - Role enforced both on backend (DRF permission class) and frontend
+    (route guard + hidden nav link)
+
+
+------------------------------------------------------------------------
+7. HOW AUTHENTICATION WORKS
+------------------------------------------------------------------------
+
+1. User logs in via POST /api/auth/login/ with username + password
+2. Server returns: access token, refresh token, role, username
+3. Frontend stores the access token in localStorage
+4. Every API request sends the token in the Authorization header:
+     Authorization: Bearer <access_token>
+5. Access token expires in 8 hours. Refresh token lasts 1 day.
+6. Role is embedded inside the JWT token (no extra DB call needed)
+
+
+------------------------------------------------------------------------
+8. KEY API ENDPOINTS
+------------------------------------------------------------------------
+
+POST   /api/auth/login/              -> Login, returns JWT + role
+GET    /api/regions/                 -> List all regions
+GET    /api/vessels/                 -> List vessels (filter: ?region=ID)
+GET    /api/rates/vessel/<id>/       -> Single vessel chart data (with HS code)
+GET    /api/rates/aggregated/        -> All vessels combined chart data
+POST   /api/rates/                   -> Add daily rate (ADMIN only)
+
+Chart endpoints accept optional filters:
+  ?from=YYYY-MM-DD&to=YYYY-MM-DD
+
+
+------------------------------------------------------------------------
+9. FRONTEND FEATURES
+------------------------------------------------------------------------
+
+- Login page with JWT-based auth
+- Navbar changes based on role (Add Data tab hidden for OFFICE_USER)
+- Vessel Dashboard: pick a region -> pick a vessel -> see Hire vs Market
+  Rate line chart over date range. HS code shows on hover (tooltip).
+- Aggregated Dashboard: shows SUM of hire + market rates across ALL
+  vessels for each date. No HS code here (not meaningful when summed).
+- Route guard: non-admins redirected away from Add Data page even if
+  they type the URL directly.
+
+
+------------------------------------------------------------------------
+10. DESIGN DECISIONS (WHY WE BUILT IT THIS WAY)
+------------------------------------------------------------------------
+
+Q: Why PostgreSQL?
+A: Relational data with foreign keys (vessel -> region, rate -> vessel).
+   PostgreSQL handles aggregation queries well.
+
+Q: Why JWT instead of sessions?
+A: JWT is stateless — no server-side session storage needed. Works well
+   with REST APIs and React SPAs. SimpleJWT is the standard Django choice.
+
+Q: Why unique_together on (vessel, date)?
+A: One line chart point per day per vessel. Prevents duplicate data and
+   keeps chart rendering simple.
+
+Q: Why is HS code excluded from the aggregated chart?
+A: HS code is vessel-specific. Once you sum rates across all vessels,
+   it has no meaning to attach one HS code. So it is intentionally left out.
+
+Q: Why store JWT in localStorage?
+A: Simpler for a demo/assignment. In production, httpOnly cookies with
+   refresh token rotation would be more secure (prevents XSS attacks).
+
+Q: Why role check on both backend AND frontend?
+A: Frontend hides UI for better UX. But real security is on the backend.
+   A user cannot bypass it by typing the URL — the API will reject with
+   403 Forbidden.
+
+
+------------------------------------------------------------------------
+11. HOW TO RUN (QUICK REFERENCE)
+------------------------------------------------------------------------
+
+BACKEND:
+  cd backend
+  .\venv\Scripts\python.exe manage.py runserver
+  -> Runs at http://localhost:8000/api/
+
+FRONTEND:
+  cd frontend
+  npm install
+  npm start
+  -> Runs at http://localhost:3000
+
+DATABASE:
+  PostgreSQL running on localhost:5432
+  DB name: market_performance_db
+  View via: pgAdmin 4  OR  http://localhost:8000/admin/
+
+DEMO USERS:
+  admin1 / Admin@123  (role: ADMIN)
+  user1  / User@123   (role: OFFICE_USER)
+
+
+------------------------------------------------------------------------
+12. COMMON INTERVIEW QUESTIONS & SHORT ANSWERS
+------------------------------------------------------------------------
+
+Q: What does this app do?
+A: Tracks vessel hire and market rates daily, region-wise. Admins enter
+   data, all users view performance charts.
+
+Q: How is role-based access implemented?
+A: Custom role field on User model. DRF permission class checks role on
+   every POST request. Frontend hides UI and guards routes by role from
+   AuthContext.
+
+Q: What is DRF?
+A: Django REST Framework — a toolkit for building REST APIs in Django.
+   Provides serializers, viewsets, authentication, and permissions.
+
+Q: What is a serializer?
+A: Converts Python model objects to JSON (and validates incoming JSON).
+   Like a schema for your API data.
+
+Q: How does JWT work here?
+A: Login returns a signed token. Client sends it on every request.
+   Server verifies the signature without checking any database.
+   Role is embedded in the token payload.
+
+Q: What is CORS and why is it needed?
+A: Browser security blocks requests from one domain (localhost:3000)
+   to another (localhost:8000). django-cors-headers tells Django to
+   allow requests from the React dev server.
+
+Q: What is python-decouple?
+A: Reads sensitive config (DB password, SECRET_KEY) from a .env file
+   instead of hardcoding it in settings.py. Keeps secrets out of git.
+
+Q: What happens if two admins enter data for the same vessel + date?
+A: The database raises an IntegrityError because of the unique_together
+   constraint. The API returns a 400 error to the user.
+
+Q: How is the aggregated chart data generated?
+A: A Django ORM query groups DailyRate by date and uses Sum() annotation
+   to total hire_rate and market_rate across all vessels per date.
+
+Q: What is Recharts?
+A: A React charting library. Used to draw the line charts for Hire vs
+   Market Rate. Data from the API is passed directly as chart props.
+
+
+================================================================================
+                            END OF DOCUMENT
+================================================================================
